@@ -21,7 +21,7 @@ describe('the shell', () => {
   it('shows who is signed in, how to sign out, and every section', async () => {
     h = await mountConsole()
     expect(h.w.text()).toContain('Signed in as op@example.org')
-    expect(h.w.find('a[href="/cdn-cgi/access/logout"]').text()).toBe('Sign out')
+    expect(h.w.find('a[href^="/cdn-cgi/access/logout?returnTo="]').text()).toBe('Sign out')
     expect(h.w.findAll('[role="tab"]').map((t) => t.text())).toEqual(['Dashboard', 'Roadmap', 'Tasks', 'Composer', 'Publishing', 'Schedule', 'Budgets'])
     // Only same-origin API calls were made.
     expect(h.api.calls.every((c) => typeof c.path === 'string')).toBe(true)
@@ -57,7 +57,7 @@ describe('signing in and out through the platform\'s identity provider', () => {
     api.me = { ...api.me, via: 'oidc' }
     h = await mountConsole(api)
     // A button, not the gateway's link.
-    expect(h.w.find('a[href="/cdn-cgi/access/logout"]').exists()).toBe(false)
+    expect(h.w.find('a[href^="/cdn-cgi/access/logout"]').exists()).toBe(false)
     await click(h.w, 'Sign out')
     const calls = h.api.callsTo('POST', '/auth/logout')
     expect(calls).toHaveLength(1)
@@ -71,7 +71,10 @@ describe('signing in and out through the platform\'s identity provider', () => {
       const api = new FakeApi()
       api.me = { ...api.me, via }
       const m = await mountConsole(api)
-      expect(m.w.find('a[href="/cdn-cgi/access/logout"]').text()).toBe('Sign out')
+      const href = m.w.find('a[href^="/cdn-cgi/access/logout"]').attributes('href')
+      // The gateway returns to this site's start page after it ends the session (otherwise signing back in lands on the logout address, and out again).
+      expect(decodeURIComponent(href ?? '')).toBe(`/cdn-cgi/access/logout?returnTo=${window.location.origin}/`)
+      expect(m.w.find('a[href^="/cdn-cgi/access/logout"]').text()).toBe('Sign out')
       expect(m.w.findAll('button').some((b) => b.text() === 'Sign out')).toBe(false)
       m.w.unmount()
     }

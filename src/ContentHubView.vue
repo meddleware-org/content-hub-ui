@@ -11,7 +11,7 @@ import { browserZone, safePath } from '@meddleware/web-utils'
 // The banner shown when the session has ended.
 import SessionBanner from './components/SessionBanner.vue'
 // The console context and the gateway's sign-out path.
-import { SIGN_OUT_PATH, createConsole, provideConsole, type ConsoleOptions } from './console.js'
+import { accessSignOutPath, createConsole, provideConsole, type ConsoleOptions } from './console.js'
 // The words for a failed request.
 import { describeError } from './api/errors.js'
 // Who is signed in.
@@ -27,6 +27,8 @@ const c = createConsole({ fetch: props.fetch, reload: props.reload, navigate: pr
 // Every section below reads it with `useConsole()`.
 provideConsole(c)
 
+// The gateway's sign-out address for this site (it returns to the start page, so signing back in does not sign out again).
+const accessSignOut = accessSignOutPath(window.location.origin)
 // Each section loads when it is first opened.
 // Each section's view, loaded the first time it is opened (so the first paint carries only what is shown).
 const VIEWS: Record<string, Component> = {
@@ -91,7 +93,7 @@ const zoneOptions = computed<Array<readonly [string, string]>>(() => {
         <!-- Signed in through the platform's identity provider: signing out ends this session and the provider's, through the console. -->
         <template v-if="c.me.value?.via === 'oidc'"> · <button type="button" class="sign-out" @click="c.signOut()">Sign out</button></template>
         <!-- Otherwise the access gateway signs out, through its own path. -->
-        <template v-else-if="safePath(SIGN_OUT_PATH)"> · <a :href="safePath(SIGN_OUT_PATH)">Sign out</a></template>
+        <template v-else-if="safePath(accessSignOut)"> · <a :href="safePath(accessSignOut)">Sign out</a></template>
       </p>
       <!-- The zone times are shown and edited in; the choice is remembered on this device. -->
       <UiSelectField id="console-zone" :model-value="c.zone.value" label="Show times in" :options="zoneOptions" @update:model-value="c.setZone($event)" />

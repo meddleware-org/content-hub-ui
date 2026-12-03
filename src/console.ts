@@ -54,8 +54,17 @@ const KEY: InjectionKey<ConsoleContext> = Symbol('content-hub-console')
 // The one storage key: the display time zone, written only when the person chooses one.
 const ZONE_KEY = 'content-hub:zone:v1'
 
-/** The access gateway's sign-out path on this host (it clears the session cookie and returns to sign-in). */
+/** The access gateway's sign-out path on this host (it clears the session cookie and revokes the person's Access session). */
 export const SIGN_OUT_PATH = '/cdn-cgi/access/logout'
+
+/**
+ * The access gateway's sign-out address with `returnTo` set to this site's start page. Without it, signing back in lands on the sign-out address itself and signs the person out
+ * again, in a loop; with it Access ends the session and then sends the browser to `/`, where it asks for a fresh sign-in. `returnTo` must be on a domain of the same Access account,
+ * which this host is.
+ */
+export function accessSignOutPath(origin: string): string {
+  return `${SIGN_OUT_PATH}?returnTo=${encodeURIComponent(`${origin}/`)}`
+}
 
 /** Open an address in the top window (the console may run inside a frame); a cross-origin parent is refused, so this window is used then. */
 function topLevelNavigate(url: string): void {
