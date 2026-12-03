@@ -2,7 +2,11 @@
 
 ## [Unreleased]
 
-## [0.0.16] - 2026-12-03
+## [0.0.17] - 2026-12-03
+
+- The refreshed lock file is written with npm 11.20 (the repositories' lock-file version): the one written with an older npm lacked optional platform entries and `npm ci` refused it in CI. No other change. (`v0.0.16` stopped at that step; nothing was published under it.)
+
+## [0.0.16] - 2026-12-03 (not published)
 
 - Dependencies refreshed (`npm audit fix`, lock file only): two advisories published on 2026-12-03 in development-only packages (`cross-spawn`, `ws`) failed the audit gate of the release. (`v0.0.15` was tagged first and stopped at that gate; nothing was published under it: its changes are released here.)
 
