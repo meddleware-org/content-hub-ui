@@ -2,7 +2,11 @@
 
 ## [Unreleased]
 
-## [0.0.15] - 2026-12-03
+## [0.0.16] - 2026-12-03
+
+- Dependencies refreshed (`npm audit fix`, lock file only): two advisories published on 2026-12-03 in development-only packages (`cross-spawn`, `ws`) failed the audit gate of the release. (`v0.0.15` was tagged first and stopped at that gate; nothing was published under it: its changes are released here.)
+
+## [0.0.15] - 2026-12-03 (not published)
 
 - The gateway's "Sign out" link now carries `returnTo` (this site's start page). Without it Cloudflare Access sent the browser back to the sign-out address after a fresh sign-in and signed it out again, in a loop.
 
