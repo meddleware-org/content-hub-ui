@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.0.18] - 2026-12-05
+
+### Added
+- The footer carries the trading disclosure a company's website must show ("Meddleware is a trading name of Meddleware Ltd, registered in
+  England and Wales, company no. 17599393. Registered office: …" and a contact address), from `AppToolShell` in `@meddleware/ui` 0.1.48.
+
+### Changed
+- `@meddleware/ui` ^0.1.48 and `@meddleware/design-tokens` ^0.1.15.
+
 ## [0.0.17] - 2026-12-03
 
 - The refreshed lock file is written with npm 11.20 (the repositories' lock-file version): the one written with an older npm lacked optional platform entries and `npm ci` refused it in CI. No other change. (`v0.0.16` stopped at that step; nothing was published under it.)
