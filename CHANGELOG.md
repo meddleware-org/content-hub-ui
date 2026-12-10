@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.0.19] - 2026-12-10
+
+### Fixed
+- The page `<title>` follows `VITE_BRAND_NAME`, as the header and the web manifest's name already did (it stayed "Content hub" on a deployment that named its hub).
+  `scripts/brand-title.ts` is a small Vite plugin; the name is escaped, and tests cover the plugin and the built page.
+
+### Documentation
+- The README and CLAUDE.md describe both sign-in paths: the access gateway, and the service's own OpenID Connect sign-in (the `/auth/` sign-in hint and the "Sign out" button).
+
 ## [0.0.18] - 2026-12-05
 
 ### Added

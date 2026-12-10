@@ -41,6 +41,11 @@ describe.skipIf(!required && !existsSync(DIST))('the built app', () => {
       expect(links('manifest')).toHaveLength(1)
     })
 
+    // One brand value: the tab title, the header and the manifest's name are the same string (here the default, as the test build sets no name).
+    it('has the brand name as its title', () => {
+      expect(html).toMatch(/<title>Content hub<\/title>/)
+    })
+
     it('stays noindex', () => {
       expect(html).toMatch(/<meta name="robots" content="noindex, nofollow"/)
     })

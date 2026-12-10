@@ -71,7 +71,6 @@ const entries = computed<Entry[]>(() => {
   return [...sends, ...reviews].sort((a, b) => a.at.localeCompare(b.at))
 })
 // Every entry placed in its day once (in the chosen zone), not once per cell.
-// Every entry placed in its day once (in the chosen zone), not once per cell.
 const byDay = computed(() => {
   const m = new Map<string, Entry[]>()
   for (const e of entries.value) {

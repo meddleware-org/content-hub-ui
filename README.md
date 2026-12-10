@@ -17,11 +17,13 @@ for embedding. Backend: [content-hub-service](https://github.com/meddleware-org/
 | Budgets | monthly caps per platform and target (bounded by the deployment's ceilings), usage with 50/80/100 % in words, and the trail of changes |
 
 - **Same origin only.** The console talks to `/api/v1` on its own host; the CSP's `connect-src` is `'self'`.
-- **No tokens in the browser.** The access gateway in front of the host (Cloudflare Access) holds the session; the
-  console never sees a credential. State-changing requests carry the CSRF header the API requires.
+- **No tokens in the browser.** The session is a cookie the browser sends and the page cannot read: either the access gateway in front of the
+  host (Cloudflare Access) holds it, or, when the service signs people in itself (`ADMIN_AUTH=oidc` or `both`), the platform's identity
+  provider does and the console shows a "Sign out" button that posts to `/auth/logout`. The console never sees a credential. State-changing
+  requests carry the CSRF header the API requires.
 - **Not for search engines.** `robots.txt` disallows everything; the page carries `noindex`.
 - **A session that ends costs nothing.** Any request that finds the session over (a 401, a redirect to the sign-in
-  page, or a sign-in page where JSON belongs) raises a banner with "Sign in again"; unsent composer drafts live in this
+  page, or a sign-in page where JSON belongs) raises a banner with "Sign in again" (a 401 from a service that signs people in may name the same-site `/auth/` path where that starts); unsent composer drafts live in this
   browser (validated on read, never trusted) and come back after the reload.
 - **Previews are previews.** Counts, bands and costs use `@meddleware/content-hub-client`, which the service's golden
   vectors keep identical to the server's Rust code; queueing re-checks everything on the server, and the console shows

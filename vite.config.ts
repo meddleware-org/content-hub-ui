@@ -6,6 +6,8 @@ import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 // The fleet's shared application settings.
 import { meddlewareApp } from '@meddleware/frontend-config/vite'
+// The page title from the brand name, so the tab, the header and the manifest agree.
+import { brandTitle } from './scripts/brand-title.js'
 
 /**
  * The Content-Security-Policy the production image sends (Dockerfile `ARG CSP`). `vite preview` sends the same one,
@@ -25,11 +27,13 @@ const csp = imageCsp()
 
 // The admin API is same-origin in production (the ingress routes /api/ on the admin host to the admin
 // process); in development it is proxied to a local `content-hub admin`. Dark is the console's default mode.
-// The brand name (VITE_BRAND_NAME, a build argument) is also the web manifest's name.
-export default defineConfig((env) =>
-  meddlewareApp({
-    name: loadEnv(env.mode, process.cwd(), 'VITE_').VITE_BRAND_NAME || 'Content hub',
-    plugins: [vue()],
+// The brand name (VITE_BRAND_NAME, a build argument) is also the web manifest's name and the page title.
+export default defineConfig((env) => {
+  // The brand name, read once: the manifest's name, and the page title below.
+  const name = loadEnv(env.mode, process.cwd(), 'VITE_').VITE_BRAND_NAME || 'Content hub'
+  return meddlewareApp({
+    name,
+    plugins: [vue(), brandTitle(name)],
     wallet: false,
     config: {
       server: {
@@ -39,5 +43,5 @@ export default defineConfig((env) =>
       },
       preview: { headers: csp ? { 'Content-Security-Policy': csp } : {} },
     },
-  })(env),
-)
+  })(env)
+})

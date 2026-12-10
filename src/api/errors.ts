@@ -10,7 +10,7 @@ export class ApiError extends Error {
   // The targets the server refused and why (empty unless the request was an enqueue).
   readonly problems: TargetProblem[]
 
-  // Build the error; `problems` is empty unless the answer listed some.
+  /** Build the error; `problems` is empty unless the answer listed some. */
   constructor(status: number, code: string | null, message: string, problems: TargetProblem[] = []) {
     // The message is the server's own text (or a fixed phrase); `describeError` decides what a person reads.
     super(message)

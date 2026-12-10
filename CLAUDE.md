@@ -10,7 +10,9 @@ The content hub's admin console. See [README.md](README.md) and the service's
   in step. A preview is never treated as the answer.
 - **Same origin, no credentials.** Requests go to `/api/v1` on the console's own host with `credentials:
   'same-origin'`; no token is read, stored or sent by this code. A `401` (or an access redirect) means the session
-  expired: keep unsaved drafts locally (non-secret, tamper-tolerant) and reload at top level.
+  expired: keep unsaved drafts locally (non-secret, tamper-tolerant) and reload at top level. When the service signs people in itself
+  (`ADMIN_AUTH` `oidc` or `both`) the 401 may carry a same-site `/auth/` path to sign in at (`http.ts` accepts nothing else), and
+  `me.via === 'oidc'` shows a "Sign out" button that posts `/auth/logout` and follows only an https address or a same-site path.
 - **CSRF.** Every state-changing request sends the client's `CSRF_HEADER`.
 - **Untrusted text is text.** Post bodies, titles and platform responses are rendered as text or through a sanitising
   renderer, never with `v-html` on an untrusted string.

@@ -20,7 +20,6 @@ import type { Me } from './api/types.js'
 import { SECTIONS } from './sections.js'
 
 // `fetch` and `reload` exist so hosts and tests can substitute them; the defaults are the browser's.
-// `fetch` and `reload` exist so hosts and tests can substitute them; the defaults are the browser's.
 const props = defineProps<Partial<ConsoleOptions>>()
 // The console context: HTTP, the signed-in person, the zone and the reference data.
 const c = createConsole({ fetch: props.fetch, reload: props.reload, navigate: props.navigate })
