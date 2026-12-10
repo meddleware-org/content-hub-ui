@@ -14,15 +14,16 @@ This page lists what the project speaks today, what is planned, what was conside
 - WCAG 2.2 level AA with AAA contrast (W3C), tested on every change
 - No cookie and no browser storage before an action, tested on every change
 - RFC 3339 timestamps
+- /.well-known/security.txt (RFC 9116), answered by the ingress for every public host (D157)
+- Sign-in through the platform's OpenID Connect provider, with a session held by the console's backend (Cloudflare Access stays as the other way in while ADMIN_AUTH=both)
 
 ## Planned
 
-- Sign-in through the platform's OpenID Connect provider, with a session held by the console's backend
-- Atom and WebSub for the owned feed; feed autodiscovery on the sites
+- WebSub for the owned feed (Atom 1.0 is built and ships with the next hub release); feed autodiscovery on the sites
 
 ## Considered, not applicable
 
-- Sitemap, Open Graph, security.txt: an operator console behind sign-in, not a public page
+- Sitemap and Open Graph: an operator console behind sign-in, not a public page
 
 ## Extension points
 
