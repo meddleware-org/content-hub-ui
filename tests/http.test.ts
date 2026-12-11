@@ -1,7 +1,7 @@
 // Tests of the HTTP layer (src/api/http.ts) and the words for a failure (src/api/errors.ts): same-origin only, the CSRF header on writes, three signs that the session ended,
 // the service's error body, an unreachable server, and messages for people that never leak internals.
 import { describe, expect, it, vi } from 'vitest'
-import { ApiError, SessionExpiredError, describeError } from '../src/api/errors.js'
+import { ApiError, KNOWN_PROBLEMS, SessionExpiredError, describeError } from '../src/api/errors.js'
 import { createHttp } from '../src/api/http.js'
 
 /** A fetch response with this status, body and content type (a 204 has no body). */
@@ -107,5 +107,53 @@ describe('the HTTP layer', () => {
     expect(describeError(new ApiError(503, 'unavailable', 'keto'))).not.toMatch(/keto|database|VITE_/i)
     expect(describeError(new ApiError(500, 'internal', 'stack trace here'))).not.toContain('stack trace')
     expect(describeError(new Error('boom'))).not.toContain('boom')
+  })
+
+  // The service's documented codes (its error model: bad_request, unauthorized, forbidden, not_found, conflict, invalid, unavailable, internal), with the status each answers with.
+  const DOCUMENTED: Array<[string, number]> = [
+    ['bad_request', 400],
+    ['forbidden', 403],
+    ['not_found', 404],
+    ['conflict', 409],
+    ['invalid', 422],
+    ['unavailable', 503],
+    ['internal', 500],
+  ]
+
+  // FU-0279: every error the service documents reads as a plain sentence and a next step, never the raw code or the server's internals.
+  it.each(DOCUMENTED)('shows a sentence and a next step for %s (%i)', (code, status) => {
+    const words = describeError(new ApiError(status, code, ''))
+    expect(words).toBe(`${KNOWN_PROBLEMS[code]?.sentence} ${KNOWN_PROBLEMS[code]?.next}`)
+    expect(words).not.toMatch(/[a-z]+_[a-z]+/)
+    expect(words).not.toMatch(/HTTP \d|undefined/)
+  })
+
+  // The two codes that name a field or a thing show the server's own words, then still say what to do.
+  it('keeps the server words for conflict and invalid, with the next step', () => {
+    expect(describeError(new ApiError(409, 'conflict', 'target 3 already has a live instance'))).toBe('target 3 already has a live instance Reload and check.')
+    expect(describeError(new ApiError(422, 'invalid', 'secret_ref is the NAME of an environment variable'))).toContain('Check the fields.')
+  })
+
+  // A gateway answers without the service's code: the status finds the row.
+  it('finds the words by status when there is no code (a gateway or a proxy)', () => {
+    expect(describeError(new ApiError(413, null, ''))).toContain('too large')
+    expect(describeError(new ApiError(429, null, ''))).toContain('Wait a moment')
+    expect(describeError(new ApiError(502, null, ''))).toContain('Try again')
+    // An unknown 4xx falls back to the server's message, and an unknown 5xx to a fixed sentence.
+    expect(describeError(new ApiError(418, null, 'teapot'))).toBe('teapot')
+    expect(describeError(new ApiError(599, null, 'secret'))).not.toContain('secret')
+  })
+
+  // The problem the service sent is kept on the error, with its code among the extensions, whether it sent problem+json or the older plain JSON.
+  it('attaches the problem to the error', async () => {
+    const problem = { type: 'about:blank', title: 'Conflict', status: 409, detail: 'x', error: 'conflict', message: 'x' }
+    const a = client(() => reply(409, problem, 'application/problem+json'))
+    const e1 = (await a.http.get('/x').catch((e: unknown) => e)) as ApiError
+    expect(e1.problem?.status).toBe(409)
+    expect(e1.problem?.extensions.error).toBe('conflict')
+    const b = client(() => reply(409, { error: 'conflict', message: 'x' }, 'application/json'))
+    const e2 = (await b.http.get('/x').catch((e: unknown) => e)) as ApiError
+    expect(e2.problem?.type).toBe('about:blank')
+    expect(e2.problem?.extensions.error).toBe('conflict')
   })
 })

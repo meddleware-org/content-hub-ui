@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.0.20] - 2026-12-11
+
+### Changed
+- Errors read as a sentence and a next step from one table keyed by the service's problem code (`KNOWN_PROBLEMS` in `src/api/errors.ts`), through `@meddleware/web-utils` 0.0.8 (`parseProblem`, `matchProblem`; FU-0279, D178). `ApiError.problem` holds the RFC 9457 problem the service answered with (read from the same text as before, with the `error` code among its extensions, whether the service sent problem+json or plain JSON). A conflict or a refused value still shows the server's own words, now followed by what to do.
+- A test proves every documented code renders its sentence and next step and never the raw code.
+
 ## [0.0.19] - 2026-12-10
 
 ### Fixed

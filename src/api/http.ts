@@ -3,7 +3,7 @@
 // definition of "the session ended".
 
 // A check that a path is a safe same-site link.
-import { safePath } from '@meddleware/web-utils'
+import { parseProblem, safePath, type Problem } from '@meddleware/web-utils'
 // The admin API's path prefix and the CSRF header name, shared with the service so they cannot drift.
 import { ADMIN_PREFIX, CSRF_HEADER } from '@meddleware/content-hub-client'
 // The two errors this module throws.
@@ -100,10 +100,12 @@ export function createHttp(opts: HttpOptions = {}): Http {
     if (res.status === 204) return undefined as T
     // A success that is not JSON is the sign-in page.
     if (res.ok && !type.includes('json')) return expire() // an HTML page where JSON belongs: the sign-in page
+    // The body is read once as text (a stream cannot be read twice, and a cloned one stalls when the first reader cancels), then used both ways below.
+    const raw = await res.text().catch(() => '')
     // The parsed body, or null when it is not JSON.
     let payload: unknown = null
     try {
-      payload = await res.json()
+      payload = JSON.parse(raw)
     } catch {
       payload = null
     }
@@ -113,8 +115,13 @@ export function createHttp(opts: HttpOptions = {}): Http {
     const p = (payload && typeof payload === 'object' ? payload : {}) as { error?: unknown; message?: unknown; problems?: unknown }
     // Only an array counts as a list of problems.
     const problems = Array.isArray(p.problems) ? (p.problems as TargetProblem[]) : []
-    // The status, the stable code, the message and the problems.
-    throw new ApiError(res.status, typeof p.error === 'string' ? p.error : null, typeof p.message === 'string' ? p.message : '', problems)
+    // The stable code: the extension member the service has always sent.
+    const code = typeof p.error === 'string' ? p.error : null
+    // The problem carries that code even when an older service (or a proxy) sent plain JSON, so the table finds it either way.
+    const read = await parseProblem(new Response(raw, { status: res.status, statusText: res.statusText, headers: { 'content-type': type } }))
+    const problem: Problem = { ...read, extensions: { ...read.extensions, ...(code ? { error: code } : {}) } }
+    // The status, the stable code, the message, the problems and the problem.
+    throw new ApiError(res.status, code, typeof p.message === 'string' ? p.message : '', problems, problem)
   }
 
   // The five verbs; a write without a body sends an empty object, because the API expects JSON.
